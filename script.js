@@ -2,12 +2,17 @@
 const letters = ['أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'هـ', 'و', 'ي'];
 let targetLetter = '';
 
-// وظيفة لنطق الحرف
+// وظيفة لنطق الحرف بطريقة محسنة
 function speak(text) {
+    // هذا السطر يوقف أي صوت شغال حالاً لمنع التقطيع
+    window.speechSynthesis.cancel(); 
+
     const msg = new SpeechSynthesisUtterance();
     msg.text = text;
-    msg.lang = 'ar-SA'; // لغة عربية
-    msg.rate = 0.8;    // سرعة هادئة مناسبة للطفل
+    msg.lang = 'ar-SA'; 
+    msg.rate = 0.8;    // سرعة النطق
+    msg.pitch = 1;    // درجة الصوت
+    
     window.speechSynthesis.speak(msg);
 }
 
@@ -18,24 +23,22 @@ function initGame() {
     feedback.innerText = "أين تجد هذا الحرف؟";
     feedback.style.color = "#333";
 
-    // اختيار الحرف المستهدف
     targetLetter = letters[Math.floor(Math.random() * letters.length)];
     document.getElementById('target-letter').innerText = targetLetter;
     
-    // نطق الحرف المطلوب فور بدء الجولة
-    speak("أين حرف " + targetLetter);
+    // نطق الحرف المطلوب (مع تأخير بسيط جداً لضمان جاهزية المتصفح)
+    setTimeout(() => {
+        speak("أين حرف " + targetLetter);
+    }, 100);
 
-    // تجهيز 6 خيارات عشوائية
     let options = [targetLetter];
     while(options.length < 6) {
         let randomLetter = letters[Math.floor(Math.random() * letters.length)];
         if(!options.includes(randomLetter)) options.push(randomLetter);
     }
 
-    // ترتيب الخيارات عشوائياً
     options.sort(() => Math.random() - 0.5);
 
-    // عرض الحروف في الصفحة
     options.forEach(char => {
         const card = document.createElement('div');
         card.className = 'letter-card';
@@ -61,5 +64,5 @@ function checkAnswer(selected, element) {
     }
 }
 
-// تشغيل اللعبة لأول مرة
+// تشغيل اللعبة
 window.onload = initGame;
